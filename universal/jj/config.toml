@@ -9,8 +9,8 @@ behavior = "own"
 backend = "gpg"
 key = "66C762D12DF21D72"
 
-[git]
-sign-on-push = true
+[revsets]
+git-sign-on-push = "~signed() & mine()"
 
 [merge-tools.nvimdiff]
 program = "nvim"
