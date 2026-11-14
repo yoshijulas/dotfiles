@@ -33,6 +33,15 @@ autostart = ["noctalia", "ghostty"]
 # xwayland_xsettings = false
 
 # ==============================================================================
+# Environment
+# Session variables for Umbriel and its clients. Needs a compositor restart.
+# Lets NVIDIA Qt apps (OBS) fall back to implicit sync; without it, opening a
+# projector kills them with a wp_linux_drm_syncobj protocol error.
+# https://github.com/obsproject/obs-studio/issues (explicit-sync projector crash)
+[environment]
+__NV_DISABLE_EXPLICIT_SYNC = "1"
+
+# ==============================================================================
 # Lid events
 # Remove the laptop panel from the desktop while the lid is closed, then
 # restore it when the lid opens. Replace eDP-1 with the name from
@@ -259,7 +268,7 @@ size = 20
 
 # Scratchpad
 "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
-# "Mod+Space" = "scratchpad-toggle"
+"Mod+Alt+Space" = "scratchpad-toggle"
 "Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
 "Mod+Tab" = "scratchpad-focus-next"
 
@@ -358,9 +367,9 @@ default_workspace = 9
 # confine_pointer = true
 
 # Keep an application drawing while it is hidden on another workspace, for programs whose other work stalls without it.
-# [[window_rule]]
-# match.app_id = "^obs$"
-# background_render = true
+[[window_rule]]
+match.app_id = "^com.obsproject.Studio$"
+background_render = true
 
 # Named scratchpads can launch an application when toggled while empty.
 # [[scratchpad]]
