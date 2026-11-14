@@ -1,11 +1,11 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:mount"
-rev = "25d992d"
-hash = "dbfc342600993eefbb055bff145fa22a"
+rev = "97fc4fe"
+hash = "87c6735e90fec4b6d8aca02451dde8a6"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
-rev = "25d992d"
+rev = "97fc4fe"
 hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
@@ -30,20 +30,20 @@ hash = "7e28ffe004272b2d852c60041e727cb6"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:diff"
-rev = "25d992d"
+rev = "97fc4fe"
 hash = "14558d2829c0aa05e99c57de8f74d199"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:chmod"
-rev = "25d992d"
+rev = "97fc4fe"
 hash = "87472b05a8c420100f6a2b9cde1e7746"
 
 [[plugin.deps]]
 use = "AminurAlam/yazi-plugins:spot"
-rev = "50d82a7"
-hash = "1e1b4c9e4b5e83bbd59cd2f89239eb07"
+rev = "d46e17f"
+hash = "84e07a43ea3166ca4d6a33ec5c6827c3"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-macchiato"
-rev = "1183892"
-hash = "5b1bf96d1cba26376087c37de993c517"
+rev = "38c08d8"
+hash = "24f465f7b5df0a91b8e7190d926f2bc2"
