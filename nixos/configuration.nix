@@ -1,7 +1,3 @@
-# Edit this configuration file to define what should be installed on
-# your system. Help is available in the configuration.nix(5) man page, on
-# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
-
 {
   inputs,
   config,
@@ -12,7 +8,6 @@
 
 {
   imports = [
-    # Include the results of the hardware scan.
     ./hardware-configuration.nix
   ];
 
@@ -52,25 +47,18 @@
   };
 
   powerManagement.cpufreq.max = 3200000;
+  # powerManagement.cpufreq.max = 3600000;
 
-  # system.autoUpgrade.enable = true;
-  # system.autoUpgrade.allowReboot = true;
-
-  # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 20;
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.kernelPackages = pkgs.linuxPackages_cachyos;
-  # other (optional) custom CachyOS packages that may be fit for your setup include:
   boot.zfs.package = pkgs.zfs_cachyos;
   hardware.nvidia.package = pkgs.nvidia_cachyos;
-  # # Use latest kernel.
-  # boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos"; # Define your hostname.
+  networking.hostName = "nixos";
 
-  # Configure network connections interactively with nmcli or nmtui.
   networking.networkmanager.enable = true;
   # Route all DNS through local blocky (Quad9 DoQ) — ignore DHCP DNS.
   networking.networkmanager.dns = "none";
@@ -130,30 +118,17 @@
     };
   };
 
-  # Set your time zone.
   time.timeZone = "America/Mexico_City";
-
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
-  # Select internationalisation properties.
-  # i18n.defaultLocale = "en_US.UTF-8";
-  # console = {
-  #   font = "Lat2-Terminus16";
-  #   keyMap = "us";
-  #   useXkbConfig = true; # use xkb.options in tty.
-  # };
 
   nixpkgs.config.allowUnfree = true;
 
-  # Enable the X11 windowing system.
   services.xserver.enable = true;
 
-  # services.displayManager.sddm = {
-  #   enable = true;
-  #   wayland.enable = true;
-  # };
+  # Secret Service (keyring) so Electron apps like Element can store session keys.
+  # Auto-unlocked at login via PAM.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+  security.pam.services.login.enableGnomeKeyring = true;
 
   services.displayManager.noctalia-greeter = {
     enable = true;
@@ -176,19 +151,6 @@
         "flakes"
       ];
       trusted-users = [ "@wheel" ];
-
-      extra-substituters = [
-        "https://noctalia.cachix.org"
-        "https://nix-community.cachix.org"
-        "https://umbriel.cachix.org"
-        "https://yazi.cachix.org"
-      ];
-      extra-trusted-public-keys = [
-        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-        "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
-        "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
-      ];
     };
 
     gc = {
@@ -223,14 +185,11 @@
     umbriel.enable = true;
     steam = {
       enable = true;
+      # proton-cachyos is a compatibility tool, not an environment package:
+      # putting it in systemPackages puts a placeholder file in /run/current-system/sw
+      # and buildEnv refuses to merge it.
+      extraCompatPackages = [ pkgs.proton-cachyos-bin_x86_64_v3 ];
       package = pkgs.steam.override {
-        extraEnv =
-          let
-            sls = inputs.sls-steam.packages.${pkgs.stdenv.hostPlatform.system}.sls-steam;
-          in
-          {
-            LD_AUDIT = "${sls}/library-inject.so:${sls}/SLSsteam.so";
-          };
         extraProfile = ''
           export XCURSOR_PATH="${
             (pkgs.callPackage ./material-bibata-cursor.nix { })
@@ -257,14 +216,10 @@
     };
     appimage.enable = true;
     appimage.binfmt = true;
+    luciole.enable = true;
     nix-ld.enable = true;
   };
 
-  # Configure keymap in X11
-  # services.xserver.xkb.layout = "us";
-  # services.xserver.xkb.options = "eurosign:e,caps:escape";
-
-  # Nvidia
   hardware.graphics.enable = true;
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
@@ -273,28 +228,21 @@
     nvidiaSettings = true;
   };
 
-  # Enable CUPS to print documents.
-  # services.printing.enable = true;
-
   # i2c devices for DDC/CI monitor brightness (ddcutil).
   hardware.i2c.enable = true;
 
-  # Enable sound.
-  # services.pulseaudio.enable = true;
-  # OR
   services.pipewire = {
     enable = true;
     pulse.enable = true;
   };
 
-  # Backends Dolphin needs to list devices, trash and network locations.
+  # Backends Dolphin/luciole (explorer) needs to list devices, trash and network locations.
   services.udisks2.enable = true;
   services.gvfs.enable = true;
 
-  # Enable touchpad support (enabled default in most desktopManager).
+  services.printing.enable = true;
   # services.libinput.enable = true;
 
-  # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.yoshi = {
     isNormalUser = true;
     extraGroups = [
@@ -312,51 +260,43 @@
   };
 
   fonts.packages = with pkgs; [
-    # Windows fonts
     corefonts
     vista-fonts
+    atkinson-hyperlegible-next
     # Download aptos from microsoft site
+
+    # Terminal fonts: must live here (not systemPackages) for fontconfig —
+    # and both variants, since herdr asks for "JetBrains Mono" while ghostty
+    # asks for "JetBrainsMono Nerd Font".
+    jetbrains-mono
+    nerd-fonts.jetbrains-mono
   ];
 
-  # List packages installed in system profile.
-  # You can use https://search.nixos.org/ to find more packages (and options).
   # Session-wide cursor theme (XWayland apps like RustDesk read env, not niri config).
   environment.variables = {
     XCURSOR_THEME = "Bibata-Material-Beige";
     XCURSOR_SIZE = "20";
     DXVK_HUD = "compiler"; # live shader-compile counter, Steam and non-Steam Proton alike
+    CARGO_BUILD_RUSTC_WRAPPER = "sccache";
   };
 
   environment.systemPackages =
     with pkgs;
     [
       # Flakes
-      inputs.opencode.packages.${stdenv.hostPlatform.system}.opencode
-      # appmanager builds from source without glib-networking, so its updater has
-      # no GIO TLS backend ("TLS support is not available"). This wires it in so
-      # HTTPS update checks validate against the system CA bundle. Upstream fix:
-      # add glib-networking to buildInputs in kem-a/AppManager package.nix.
-      (inputs.appmanager.packages.${stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.glib-networking ];
-      }))
+      inputs.appmanager.packages.${stdenv.hostPlatform.system}.default
       inputs.neovim-nightly-overlay.packages.${stdenv.hostPlatform.system}.default
-      # openchamber-desktop disabled 2026-10-30: upstream mismatch inside their
-      # repo (their flake.lock says v2.2.1, their package.json wants 2.2.3).
-      # The eval check reads their committed flake.lock via readFile, so our
-      # follows override can't satisfy it. Re-enable after upstream bumps.
-      # inputs.openchamber.packages.${stdenv.hostPlatform.system}.openchamber-desktop
-      inputs.helium.packages.${stdenv.hostPlatform.system}.default # helium browser (oxcl flake: repackaged upstream .deb, pinned hash)
-      inputs.amethyst.packages.${stdenv.hostPlatform.system}.default # Amethyst Mod Manager
-      inputs.rustowl.packages.${stdenv.hostPlatform.system}.default # rustowl
-      inputs.lazyflakes.packages.${stdenv.hostPlatform.system}.default # Lazyflakes test
-      inputs.fluxer.packages.${stdenv.hostPlatform.system}.default # Fluxer
+      inputs.openchamber.packages.${stdenv.hostPlatform.system}.opencode-cli
+      inputs.openchamber.packages.${stdenv.hostPlatform.system}.openchamber-desktop
+      inputs.opencode-hex.packages.${stdenv.hostPlatform.system}.hex
+      inputs.sonora.packages.${stdenv.hostPlatform.system}.default
+      inputs.helium.packages.${stdenv.hostPlatform.system}.default
+      inputs.amethyst.packages.${stdenv.hostPlatform.system}.default
+      inputs.rustowl.packages.${stdenv.hostPlatform.system}.default
+      inputs.fluxer.packages.${stdenv.hostPlatform.system}.default
       (inputs.yazi.packages.${stdenv.hostPlatform.system}.default.override {
         _7zz = pkgs._7zz-rar; # Support for RAR extraction
       })
-
-      inputs.herdr.packages.${stdenv.hostPlatform.system}.herdr-tui # Herdr
-      inputs.herdr.packages.${stdenv.hostPlatform.system}.herdr-core # Herdr
-      inputs.herdr.packages.${stdenv.hostPlatform.system}.herdr # Herdr-app
 
       # Nixpkgs
       jujutsu
@@ -377,120 +317,88 @@
       vesktop
       kdePackages.kleopatra
       pinentry-curses
-      nvd
       xwayland-satellite
-      libgpg-error # stocks /run/current-system/sw/lib for the limusic-app wrapper
       (callPackage ./material-bibata-cursor.nix { })
       unzip
       # ouch with unrar: nixpkgs disables RAR by default (non-free unRAR license).
       # Enable after update of zip crate
       # (ouch.override { enableUnfree = true; })
       duf
-      topgrade
-      cryptomator
       swayimg
       imv
       libreoffice
       localsend
-      pureref
       ddcutil
       unrar
       android-tools
       rustdesk-flutter
       mpv
       zoxide
-
-      # Fonts
-      nerd-fonts.jetbrains-mono # jetbrains-mono
+      sccache
+      dua
 
       # Gaming
-      proton-cachyos_x86_64_v3
       heroic
       mangohud
       pkgsi686Linux.mangohud
       steam-run
+      prismlauncher
+      osu-lazer-bin
 
-      # Test
-      oxker # lazydocker like tool
-      gitlogue
+      # Testing programs
       alacritty
+      ai-memory
+      (bottles.override {
+        removeWarningPopup = true;
+      })
+      telegram-desktop
+      hydralauncher
+      jjui
+
     ]
 
-    # Dev tools (appended to the list above).
+    # llm-agents flake
+    ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+      herdr-app
+      herdr
+      herdr-core
+      agent-browser
+      agent-desktop
+      hunk
+      tuicr
+    ])
+
     ++ [
       # LSP servers: nvim gets these from nixpkgs on NixOS (Mason is disabled).
-      bash-language-server # LSP: bashls (bash/sh)
-      fsautocomplete # LSP: fsautocomplete (fsharp)
-      kotlin-language-server # LSP: kotlin_language_server (kotlin)
-      lemminx # LSP: lemminx (xml/xaml)
-      lua-language-server # LSP: lua_ls (lua)
-      nixd # LSP: nixd (nix)
-      omnisharp-roslyn # LSP: omnisharp (c#)
-      vscode-langservers-extracted # LSP: jsonls (json, +html/css)
-      vtsls # LSP: vtsls (typescript/javascript)
-      yaml-language-server # LSP: yamlls (yaml)
-      # Runtimes / toolchains
-      bun # fast JS runtime/package manager, npm alternative
+      bash-language-server
+      fsautocomplete
+      kotlin-language-server
+      lemminx
+      lua-language-server
+      nixd
+      omnisharp-roslyn
+      vscode-langservers-extracted
+      vtsls
+      yaml-language-server
+      bun
       dotnet-sdk # .NET SDK (C# builds; omnisharp analyzes without it)
       gcc # C compiler: nvim-treesitter builds parsers from source
-      jdk25 # latest Java
-      nodejs # node + npm (nvim plugins, LSP servers, frontend)
-      python3 # python (nvim plugins, scripts)
-      uv # python project/package manager, replaces pip + venv
+      jdk25
+      nodejs
+      python3
+      uv
       rustup
-      # Helpers
-      mise # polyglot version manager (node/python pinning per project)
-      skills # skills.sh CLI: find/add/update agent skills
-      nixfmt # nix formatter
-      statix # nix linter
+      mise
+      skills
+      nixfmt
+      statix
       taplo # toml formatter (lua/plugins/lsp/toml.lua)
       tree-sitter # tree-sitter CLI: required by nvim-treesitter (:checkhealth)
-      bacon # rust background analyzer
+      bacon
 
     ];
 
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-
-  # List services that you want to enable:
-
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
-  # Copy the NixOS configuration file and link it from the resulting system
-  # (/run/current-system/configuration.nix). This is useful in case you
-  # accidentally delete configuration.nix.
-  # system.copySystemConfiguration = true;
-
-  # This option defines the first version of NixOS you have installed on this particular machine,
-  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
-  #
-  # Most users should NEVER change this value after the initial install, for any reason,
-  # even if you've upgraded your system to a new NixOS release.
-  #
-  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
-  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
-  # to actually do that.
-  #
-  # This value being lower than the current NixOS release does NOT mean your system is
-  # out of date, out of support, or vulnerable.
-  #
-  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
-  # and migrated your data accordingly.
-  #
-  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
-  system.stateVersion = "26.05"; # Did you read the comment?
+  system.stateVersion = "26.05";
 
   # eMudhra intermediates compromise (Oct 2026): distrust the affected roots
   # until the updated CA bundle lands. Revert the AAA line if legacy sites break.
