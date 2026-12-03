@@ -52,13 +52,29 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 20;
   boot.loader.efi.canTouchEfiVariables = true;
-
   boot.kernelPackages = pkgs.linuxPackages_cachyos;
-  boot.zfs.package = pkgs.zfs_cachyos;
+  # boot.zfs.package = pkgs.zfs_cachyos;
+
   hardware.nvidia.package = pkgs.nvidia_cachyos;
+  hardware.graphics.enable = true;
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = true;
+    nvidiaSettings = true;
+  };
+
+  networking.firewall =
+    let
+      seedingPorts = [ 62312 ];
+    in
+    {
+      enable = true;
+      allowedTCPPorts = seedingPorts;
+      allowedUDPPorts = seedingPorts;
+    };
 
   networking.hostName = "nixos";
-
   networking.networkmanager.enable = true;
   # Route all DNS through local blocky (Quad9 DoQ) — ignore DHCP DNS.
   networking.networkmanager.dns = "none";
@@ -218,14 +234,6 @@
     appimage.binfmt = true;
     luciole.enable = true;
     nix-ld.enable = true;
-  };
-
-  hardware.graphics.enable = true;
-  services.xserver.videoDrivers = [ "nvidia" ];
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = true;
-    nvidiaSettings = true;
   };
 
   # i2c devices for DDC/CI monitor brightness (ddcutil).
